@@ -3,7 +3,7 @@ import { ElMessage } from 'element-plus'
 
 const request = axios.create({
   baseURL: '/api/v1',
-  timeout: 30000
+  timeout: 60000
 })
 
 request.interceptors.response.use(
@@ -13,6 +13,10 @@ request.interceptors.response.use(
     return Promise.reject(err)
   }
 )
+
+export const marketApi = {
+  overview: () => request.get('/market/overview')
+}
 
 export const stockApi = {
   search: (q) => request.get('/stocks/search', { params: { q } }),

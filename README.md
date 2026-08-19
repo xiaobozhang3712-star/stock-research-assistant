@@ -94,6 +94,24 @@ npm run dev                   # http://localhost:5173
 docker compose up -d          # MySQL + 后端 + 前端
 ```
 
+### 本机部署（当前环境）
+
+```bash
+# 后端
+cd backend && python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
+nohup .venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000 &
+
+# 前端构建
+cd frontend && npm install --registry=https://registry.npmmirror.com && npm run build
+
+# nginx 监听 3002，反代 /api 到 8000（见 /etc/nginx/conf.d/invest.conf）
+```
+
+> 数据源说明：行情走新浪、资金流走同花顺、新闻走东财、财务走新浪
+> （本服务器环境中东财 push2 行情接口会拒绝 Python 请求，已自动切换通道）。
+> 在 `.env` 配置 `LLM_API_KEY` 后，研报将由 LLM 生成叙事版本，否则使用数据模板。
+
 ## 🔑 核心 API
 
 | 方法 | 路径 | 说明 |
@@ -108,11 +126,16 @@ docker compose up -d          # MySQL + 后端 + 前端
 ## 🗺️ Roadmap
 
 - [x] 项目骨架搭建
-- [ ] 行情数据接入（akshare）
-- [ ] 财务数据 ETL
-- [ ] 六大维度分析引擎
-- [ ] AI 研判报告生成（LLM）
-- [ ] 自选股与预警推送
+- [x] 行情数据接入（新浪通道：日 K、指数）
+- [x] 财务数据接入（新浪：ROE/增速/毛利率/负债率）
+- [x] 资金流数据接入（同花顺：全市场即时资金流）
+- [x] 舆情数据接入（东财个股新闻 + 关键词情绪）
+- [x] 六大维度分析引擎（评分 + 信号 + 风险引擎）
+- [x] AI 研判报告生成（LLM 优先，未配置 Key 时自动降级模板）
+- [x] 前端部署（nginx 反代 + SPA）
+- [ ] LLM Key 配置后启用 AI 叙事研报
+- [ ] 历史分位估值（东财通道恢复后启用 PE 分位）
+- [ ] 自选股后端持久化（当前前端 localStorage）
 - [ ] 组合回测
 
 ## ⚠️ 免责声明
